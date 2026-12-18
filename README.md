@@ -1,10 +1,26 @@
 # Video Studio Agent
 
+[English](README.en.md) · 简体中文
+
 本地单用户 AI 视频创作工作台：网页负责素材、对话、故事线、版本和作品管理；本地 Agent（Codex CLI 或自定义 OpenAI 兼容模型）负责理解需求与创作；项目内的确定性工具负责可复现的媒体处理、渲染和质检。
 
 - 全流程本地运行：素材分析、任务记录、FFmpeg / HyperFrames 渲染、QA 和交付清单都在本目录完成，不依赖云渲染或云存储。
 - 默认成片规格：抖音 / TikTok 竖屏 1080×1920、9:16、30fps，通常 8～15 秒（以用户要求为准）。
 - 默认不添加 BGM、配音、滤镜、调色或画质增强；只有用户明确授权后才启用。
+
+## 界面预览
+
+视频创作：在同一屏里描述需求、选择素材、切换执行模型，左侧管理任务列表。
+
+![视频创作界面](docs/screenshots/01-creation.jpg)
+
+素材库：按人物、场景、比例和类型检索可复用素材。
+
+![素材库](docs/screenshots/02-library.jpg)
+
+模型配置：除本机 Codex CLI 外，可接入自定义的 OpenAI 兼容接口。
+
+![模型配置](docs/screenshots/03-model-config.jpg)
 
 ## 它能做什么
 
@@ -14,6 +30,15 @@
 - **成片质检与交付**：技术 QA（规格、解码、黑屏、冻结、音量、抽帧）、结构化计划一致性复查、封面、发布文案、可追溯 `manifest.json`，正式作品进入作品库。
 - **素材库与作品库**：可复用素材管理、人物 / 场景标签、历史任务和版本回看。
 - **可选能力**（需用户明确授权）：Edge TTS 配音、本地 OpenVoice 音色、BGM 联网检索（仅 Incompetech，CC BY）、原声转录（faster-whisper）。
+
+## 也可以直接当本地工作空间用
+
+网页只是入口之一。这个目录本身就是一个自包含的本地工作空间：创作规则写在 `AGENTS.md`，分步骤手册在 `playbooks/`，产物契约在 `schemas/`，确定性工具在 `tools/`，技能资料在 `.agents/skills/`。任何能读取项目文件并执行命令的 AI 编程或协作工具——例如 WorkBuddy、Claude Code、Codex CLI——都可以直接打开这个目录，按 `AGENTS.md` 的约定驱动同一套工具链完成创作，不必经过网页界面。
+
+- **规则与边界**：工具先读 `AGENTS.md` 了解创作路由、授权边界和交付要求，再按需读取 `playbooks/` 里的分步手册。
+- **技能**：`.agents/skills/` 随项目分发 HyperFrames、GSAP、Figma、参考片分析、风格采样等技能资料，按项目内约定的技能目录组织，支持该约定的工具可以直接读取。
+- **工具链**：`tools/` 下的命令行工具负责导入、分析、渲染、质检和交付，与网页界面背后调用的是同一批命令。
+- **同一份数据**：两种方式共用 `jobs/` 任务目录和产物，可以随时切换或混用。
 
 ## 工作原理
 
@@ -189,7 +214,7 @@ cd tests
 | `library/` | 本工作区 BGM、音效、字体和授权 |
 | `runtime/` | 独立 Node、Chrome、HyperFrames、配置和缓存（本地运行时） |
 | `.venv/` / `.voice-local/` | 独立 Python 与本地音色环境（本地运行时） |
-| `.agents/skills/` | 随项目分发的 HyperFrames / GSAP / Figma 技能资料 |
+| `.agents/skills/` | 随项目分发的技能资料（HyperFrames、GSAP、Figma、参考片分析、风格采样等） |
 
 详细流程见 [工作流](docs/workflow.md)、[故事线展示规范](docs/创作计划展示规范.md) 和 [工具说明](tools/README.md)。参考片分析见 [参考分析说明](docs/reference_analysis.md)，使用边界见 [已知限制](docs/known-limitations.md)。
 
