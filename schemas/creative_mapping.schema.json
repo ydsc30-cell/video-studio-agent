@@ -1,0 +1,125 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "inputs_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mapping_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "pattern_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "decision": {
+            "enum": [
+              "usable",
+              "adapt",
+              "reject",
+              "needs_material"
+            ]
+          },
+          "source_evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "asset_id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "observation_index": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "source_start": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "source_end": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "asset_id",
+                "observation_index"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0
+          },
+          "adaptation": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "constraints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 0
+          },
+          "executable": {
+            "type": "boolean"
+          },
+          "tool_support": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "acceptance_check": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "mapping_id",
+          "pattern_id",
+          "decision",
+          "source_evidence",
+          "adaptation",
+          "constraints",
+          "executable",
+          "tool_support",
+          "acceptance_check",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "summary": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "schema_version",
+    "job_id",
+    "inputs_digest",
+    "mappings",
+    "summary"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "creative_mapping.schema.json"
+}

@@ -1,0 +1,116 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "reference_sources_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reference_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "coverage": {
+            "enum": [
+              "full",
+              "partial"
+            ]
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "evidence_id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "shot_id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "start": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "modality": {
+                  "enum": [
+                    "visual",
+                    "text",
+                    "speech",
+                    "audio",
+                    "technical"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "evidence": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "precision_note": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "evidence_id",
+                "shot_id",
+                "start",
+                "end",
+                "modality",
+                "description",
+                "evidence",
+                "precision_note"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "reference_id",
+          "coverage",
+          "observations",
+          "unknowns"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "job_id",
+    "reference_sources_digest",
+    "references"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reference_understanding.schema.json"
+}

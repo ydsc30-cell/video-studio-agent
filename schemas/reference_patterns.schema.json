@@ -1,0 +1,143 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "reference_understanding_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pattern_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "mechanism": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "function_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 0
+          },
+          "driver_role": {
+            "enum": [
+              "hypothesized_driver",
+              "supporting",
+              "incidental",
+              "confound"
+            ]
+          },
+          "counterfactual": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "alternative_explanations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 0
+          },
+          "preconditions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1
+          },
+          "failure_conditions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "minItems": 1
+          },
+          "confidence": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "evidence_scope": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "transfer_rule": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "pattern_id",
+          "mechanism",
+          "evidence_ids",
+          "function_tags",
+          "driver_role",
+          "counterfactual",
+          "alternative_explanations",
+          "preconditions",
+          "failure_conditions",
+          "confidence",
+          "evidence_scope",
+          "transfer_rule"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "cross_reference_findings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "job_id",
+    "reference_understanding_digest",
+    "patterns",
+    "cross_reference_findings",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reference_patterns.schema.json"
+}

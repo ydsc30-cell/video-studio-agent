@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version", "job_id", "version", "format", "plan_digest", "approval_digest", "output_fingerprint", "render_command_digest", "review", "checks", "issues"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "job_id": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}-.+"},
+    "version": {"type": "string", "pattern": "^v\\d{3}$"},
+    "format": {"enum": ["video_timeline", "image_motion", "static_image", "hyperframes"]},
+    "plan_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "approval_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "output_fingerprint": {"$ref": "execution_contract.schema.json#/$defs/fingerprint"},
+    "render_command_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "review": {
+      "type": "object",
+      "required": ["full_playback_completed", "audio_reviewed", "audio_review_note", "review_method", "limitations"],
+      "properties": {
+        "full_playback_completed": {"type": "boolean"},
+        "audio_reviewed": {"type": "boolean"},
+        "audio_review_note": {"type": "string", "pattern": "\\S"},
+        "review_method": {"type": "string", "pattern": "\\S"},
+        "limitations": {"type": "array", "items": {"type": "string", "pattern": "\\S"}}
+      },
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["check_id", "kind", "expected", "actual", "picture_result", "text_result", "evidence", "finding"],
+        "properties": {
+          "check_id": {"type": "string", "pattern": "\\S"},
+          "kind": {"enum": ["video_shot", "image_motion_segment", "static_image", "hyperframes_composition"]},
+          "shot_id": {"type": "string"},
+          "viewer_segment_index": {"type": "integer", "minimum": 0},
+          "expected": {"type": "object"},
+          "actual": {
+            "type": "object",
+            "required": ["render_parameters_verified"],
+            "properties": {"render_parameters_verified": {"type": "boolean"}},
+            "additionalProperties": true
+          },
+          "picture_result": {"enum": ["passed", "gap", "unverified"]},
+          "text_result": {"enum": ["passed", "gap", "unverified"]},
+          "audio_result": {"enum": ["passed", "gap", "unverified"]},
+          "transition_result": {"enum": ["passed", "gap", "unverified"]},
+          "composition_result": {"enum": ["passed", "gap", "unverified"]},
+          "evidence": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "\\S"}},
+          "finding": {"type": "string", "pattern": "\\S"}
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {"properties": {"kind": {"const": "static_image"}}, "required": ["kind"]},
+            "then": {"required": ["composition_result"]},
+            "else": {"required": ["audio_result", "transition_result"]}
+          }
+        ]
+      }
+    },
+    "issues": {"type": "array", "items": {"type": "string", "pattern": "\\S"}}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "history.schema.json",
+  "title": "任务版本历史",
+  "type": "object",
+  "required": ["schema_version", "job_id", "versions"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "job_id": {"type": "string"},
+    "versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["version", "source_asset_ids", "creative_origin", "reference_policy", "change_note"],
+        "properties": {
+          "version": {"type": "string", "pattern": "^v\\d{3}$"},
+          "source_asset_ids": {"type": "array", "items": {"type": "string"}},
+          "parent_version": {"type": ["string", "null"]},
+          "creative_origin": {"type": "string"},
+          "reference_policy": {"enum": ["analysis_only", "derive_from_version"]},
+          "change_note": {"type": "string"}
+        }
+      }
+    }
+  }
+}

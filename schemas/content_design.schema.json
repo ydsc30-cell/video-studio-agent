@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "evidence": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "required": ["asset_id", "observation_index"],
+        "properties": {
+          "asset_id": {"type": "string", "pattern": "^[a-f0-9]{16}$"},
+          "observation_index": {"type": "integer", "minimum": 0}
+        }, "additionalProperties": false
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["id", "text", "angle", "evidence", "audience_benefit", "strength", "risk"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"}, "text": {"$ref": "#/$defs/text"},
+        "angle": {"$ref": "#/$defs/text"}, "evidence": {"$ref": "#/$defs/evidence"},
+        "audience_benefit": {"$ref": "#/$defs/text"}, "strength": {"$ref": "#/$defs/text"},
+        "risk": {"$ref": "#/$defs/text"}
+      }
+    },
+    "candidates": {"type": "array", "minItems": 3, "items": {"$ref": "#/$defs/candidate"}},
+    "publish": {
+      "type": "object", "required": ["title", "description", "hashtags"],
+      "properties": {
+        "title": {"type": "string", "pattern": "\\S", "maxLength": 55},
+        "description": {"$ref": "#/$defs/text"},
+        "hashtags": {"type": "array", "maxItems": 6, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+      }, "additionalProperties": false
+    },
+    "publish_planning": {
+      "type": "object",
+      "required": ["shareworthy_point", "click_reason", "title_promise", "description_added_value", "interaction", "evidence", "creative_expression", "title_candidates", "description_candidates", "selection", "hashtag_reasons"],
+      "properties": {
+        "shareworthy_point": {"$ref": "#/$defs/text"}, "click_reason": {"$ref": "#/$defs/text"},
+        "title_promise": {"$ref": "#/$defs/text"}, "description_added_value": {"$ref": "#/$defs/text"},
+        "interaction": {
+          "type": "object", "required": ["enabled", "reason"],
+          "properties": {"enabled": {"type": "boolean"}, "reason": {"$ref": "#/$defs/text"}}
+        },
+        "evidence": {"$ref": "#/$defs/evidence"}, "creative_expression": {"$ref": "#/$defs/text"},
+        "title_candidates": {"$ref": "#/$defs/candidates"},
+        "description_candidates": {"$ref": "#/$defs/candidates"},
+        "selection": {
+          "type": "object", "required": ["title_id", "description_id", "comparison", "title_reason", "description_reason"],
+          "properties": {
+            "title_id": {"$ref": "#/$defs/text"}, "description_id": {"$ref": "#/$defs/text"},
+            "comparison": {"$ref": "#/$defs/text"}, "title_reason": {"$ref": "#/$defs/text"}, "description_reason": {"$ref": "#/$defs/text"}
+          }
+        },
+        "hashtag_reasons": {"type": "array", "items": {
+          "type": "object", "required": ["tag", "reason"],
+          "properties": {"tag": {"$ref": "#/$defs/text"}, "reason": {"$ref": "#/$defs/text"}}
+        }}
+      }
+    },
+    "shot_design": {
+      "type": "object",
+      "required": ["narrative_function", "material_fact", "selection_reason", "alternative_rejection", "viewer_gain", "removal_loss", "in_reason", "out_reason", "entry_cleanup", "exit_completeness", "cut_basis", "previous_relation", "next_relation", "expected_effect", "timeline_index"],
+      "properties": {
+        "narrative_function": {"$ref": "#/$defs/text"}, "material_fact": {"$ref": "#/$defs/text"},
+        "selection_reason": {"$ref": "#/$defs/text"}, "alternative_rejection": {"$ref": "#/$defs/text"},
+        "viewer_gain": {"$ref": "#/$defs/text"}, "removal_loss": {"$ref": "#/$defs/text"},
+        "in_reason": {"$ref": "#/$defs/text"}, "out_reason": {"$ref": "#/$defs/text"},
+        "entry_cleanup": {"$ref": "#/$defs/text"}, "exit_completeness": {"$ref": "#/$defs/text"},
+        "cut_basis": {"$ref": "#/$defs/text"}, "previous_relation": {"$ref": "#/$defs/text"},
+        "next_relation": {"$ref": "#/$defs/text"}, "expected_effect": {"$ref": "#/$defs/text"},
+        "timeline_index": {"type": "integer", "minimum": 0}
+      }, "additionalProperties": false
+    },
+    "copy_design": {
+      "type": "object",
+      "required": ["benefit", "removal_loss", "beyond_picture_and_speech", "context_relation", "basis", "evidence", "basis_detail", "duplication_review", "key_copy"],
+      "properties": {
+        "benefit": {"$ref": "#/$defs/text"}, "removal_loss": {"$ref": "#/$defs/text"},
+        "beyond_picture_and_speech": {"$ref": "#/$defs/text"}, "context_relation": {"$ref": "#/$defs/text"},
+        "basis": {"enum": ["material_fact", "user_requirement", "creative_inference"]},
+        "evidence": {"$ref": "#/$defs/evidence"}, "basis_detail": {"$ref": "#/$defs/text"},
+        "key_copy": {"type": "boolean"},
+        "duplication_review": {
+          "type": "object", "required": ["picture", "speech", "titles"],
+          "properties": {"picture": {"$ref": "#/$defs/text"}, "speech": {"$ref": "#/$defs/text"}, "titles": {"$ref": "#/$defs/text"}}
+        },
+        "candidates": {"$ref": "#/$defs/candidates"},
+        "selected_id": {"$ref": "#/$defs/text"}, "selection_reason": {"$ref": "#/$defs/text"},
+        "comparison": {
+          "type": "object",
+          "required": ["visual_fit", "information_gain", "naturalness", "material_specificity", "non_repetition", "tone", "narrative_progress"],
+          "properties": {
+            "visual_fit": {"$ref": "#/$defs/text"}, "information_gain": {"$ref": "#/$defs/text"},
+            "naturalness": {"$ref": "#/$defs/text"}, "material_specificity": {"$ref": "#/$defs/text"},
+            "non_repetition": {"$ref": "#/$defs/text"}, "tone": {"$ref": "#/$defs/text"}, "narrative_progress": {"$ref": "#/$defs/text"}
+          }
+        }
+      },
+      "allOf": [{"if": {"properties": {"key_copy": {"const": true}}, "required": ["key_copy"]},
+        "then": {"required": ["candidates", "selected_id", "selection_reason", "comparison"]}}]
+    },
+    "title_design": {
+      "type": "object",
+      "required": ["function", "benefit", "removal_loss", "basis", "evidence", "material_relation", "candidates", "selected_id", "comparison", "selection_reason"],
+      "properties": {
+        "function": {"$ref": "#/$defs/text"},
+        "benefit": {"$ref": "#/$defs/text"},
+        "removal_loss": {"$ref": "#/$defs/text"},
+        "basis": {"enum": ["material_fact", "user_requirement", "creative_inference"]},
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "material_relation": {"$ref": "#/$defs/text"},
+        "candidates": {"$ref": "#/$defs/candidates"},
+        "selected_id": {"$ref": "#/$defs/text"},
+        "comparison": {"$ref": "#/$defs/text"},
+        "selection_reason": {"$ref": "#/$defs/text"}
+      },
+      "additionalProperties": false
+    },
+    "verified_speech": {
+      "type": "object", "required": ["asset_id", "source_start", "source_end", "original_text", "verified", "verification_note", "edit_reason"],
+      "properties": {
+        "asset_id": {"type": "string", "pattern": "^[a-f0-9]{16}$"},
+        "source_start": {"type": "number", "minimum": 0}, "source_end": {"type": "number", "exclusiveMinimum": 0},
+        "original_text": {"$ref": "#/$defs/text"}, "verified": {"const": true},
+        "verification_note": {"$ref": "#/$defs/text"}, "edit_reason": {"$ref": "#/$defs/text"}
+      }, "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="local-token" content="__TOKEN__">
+  <title>短视频工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/ui.js" defer></script>
+  <script src="/library.js" defer></script>
+  <script src="/works.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="4" stroke="currentColor" stroke-width="1.7"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg></span><h1>短视频工作台</h1></div><nav aria-label="工作台菜单">
+      <button id="nav-creation" type="button" aria-current="page">视频创作</button>
+      <button id="nav-library" type="button">素材库</button>
+      <button id="nav-works" type="button">作品</button>
+    </nav><button id="model-config-button" class="secondary-action model-config-button" type="button">模型配置</button></header>
+    <section id="creation">
+    <aside id="task-sidebar" aria-label="视频创作任务">
+      <div class="task-sidebar-head"><h2>创作任务</h2><button id="new-task" type="button">＋ 新建</button></div>
+      <ul id="jobs" aria-label="任务列表"></ul>
+    </aside>
+    <div id="conversation">
+    <div class="conversation-head"><button id="toggle-tasks" class="secondary-action" type="button" aria-controls="task-sidebar" aria-expanded="false">任务列表</button><h2 id="conversation-title">新任务</h2><span id="task-model" class="task-model" hidden></span></div>
+    <div id="conversation-scroll" tabindex="0" aria-label="任务对话">
+    <div id="empty-chat">
+      <h2>你想怎么处理素材？</h2>
+      <p>告诉我你的想法，我来帮你视频剪辑、片段拼接、配音制作、语音转文字、字幕生成……</p>
+    </div>
+    <ol id="conversation-log" aria-label="对话记录"></ol>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="error" role="alert" hidden></p>
+    <div id="work-anchor"><section id="work" hidden></section></div>
+    </div>
+    <div class="conversation-footer">
+      <form id="new-job" aria-label="发送剪辑消息">
+        <ul id="creation-assets" hidden aria-label="待发送附件"></ul>
+        <textarea id="creative-idea" name="idea" maxlength="2000" rows="2" aria-label="消息" placeholder="描述你想怎么剪，或拖入素材"></textarea>
+        <div class="chat-tools">
+          <div class="chat-attach">
+            <label class="attach-file"><input class="visually-hidden" name="source" type="file" accept=".mp4,.mov,.mkv,.avi,.flv,.webm,.m4v,.jpg,.jpeg,.png,.webp,.bmp,.gif,.wav,.mp3,.m4a,.aac" multiple aria-label="添加文件"><span aria-hidden="true">＋</span><span>文件</span></label>
+            <button id="choose-from-library" type="button">素材库</button>
+            <details id="chat-options"><summary>任务设置</summary><div class="chat-options-body">
+              <label id="chat-topic">任务名 <input name="topic" maxlength="56" placeholder="默认使用素材文件名"></label>
+              <label id="chat-target" hidden>修改方案 <select name="target"></select></label>
+              <label id="chat-show-again" class="check" hidden><input type="checkbox" name="show_again">先看修改后的方案</label>
+            </div></details>
+          </div>
+          <div class="chat-send"><div id="creation-model-picker" class="model-picker"></div><button type="submit" id="chat-send" aria-label="发送" title="发送">↑</button></div>
+        </div>
+      </form>
+    </div>
+    </div>
+    </section>
+    <section id="library" hidden>
+      <div class="page-head library-head"><h2>素材库</h2><button id="library-upload"><span aria-hidden="true">＋</span> 上传</button></div>
+      <input id="library-files" type="file" accept=".mp4,.jpg,.jpeg,.png,.webp,.bmp" multiple hidden>
+      <div class="panel library-panel">
+        <div class="filters">
+          <input id="library-search" aria-label="搜索素材" placeholder="搜索文件名、人物、场景">
+          <select id="people-filter" aria-label="按人物筛选"><option value="">全部人物</option></select>
+          <select id="scene-filter" aria-label="按场景筛选"><option value="">全部场景</option></select>
+          <select id="ratio-filter" aria-label="按比例筛选"><option value="">全部比例</option></select>
+          <select id="type-filter" aria-label="按类型筛选"><option value="">全部类型</option><option value="image">图片</option><option value="video">视频</option></select>
+        </div>
+        <div class="selection-bar"><p id="library-status" role="status"></p><div class="selection-actions"><button id="use-assets" disabled>用于视频创作</button><button id="delete-assets" class="danger-secondary" disabled>删除所选</button></div></div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="素材表格"><table><thead><tr><th scope="col">选择</th><th scope="col">素材</th><th scope="col">人物</th><th scope="col">场景</th><th scope="col">比例</th><th scope="col">时长</th><th scope="col">大小</th></tr></thead><tbody id="asset-rows"></tbody></table></div>
+      </div>
+      <dialog id="asset-preview" aria-labelledby="asset-preview-title">
+        <div class="asset-preview-head">
+          <div><h3 id="asset-preview-title"></h3><p id="asset-preview-detail"></p></div>
+          <form method="dialog"><button class="asset-preview-control" aria-label="关闭预览" title="关闭预览" autofocus>×</button></form>
+        </div>
+        <div class="asset-preview-stage">
+          <button id="asset-prev" class="asset-preview-control" aria-label="上一份素材" title="上一份素材（←）">‹</button>
+          <div id="asset-view"></div>
+          <button id="asset-next" class="asset-preview-control" aria-label="下一份素材" title="下一份素材（→）">›</button>
+        </div>
+        <p id="asset-preview-position" aria-live="polite"></p>
+      </dialog>
+      <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
+        <h3 id="delete-title">删除所选素材</h3>
+        <p id="delete-scope"></p>
+        <ul id="delete-list"></ul>
+        <p>素材库里的副本、缩略图和标签将被永久删除。你上传前的原文件和已经导入创作任务的素材会保留。</p>
+        <div class="selection-actions"><button id="cancel-delete" class="secondary-action" type="button" autofocus>取消</button><button id="confirm-delete" class="danger-action" type="button">确认删除</button></div>
+      </dialog>
+    </section>
+    <section id="works" aria-labelledby="works-title" hidden>
+      <div class="works-head"><h2 id="works-title">作品</h2><p id="works-status" role="status"></p></div>
+      <div id="works-grid"></div>
+      <dialog id="work-player" aria-labelledby="work-player-title">
+        <div class="work-player-head">
+          <h3 id="work-player-title"></h3>
+          <form method="dialog"><button type="submit" aria-label="关闭播放" autofocus>×</button></form>
+        </div>
+        <div id="work-player-media"></div>
+        <p id="work-player-error" role="alert" hidden>视频暂时无法播放，请关闭后重试。</p>
+      </dialog>
+    </section>
+    <dialog id="model-config-dialog" class="confirm-dialog" aria-labelledby="model-config-title">
+      <h3 id="model-config-title">模型配置</h3>
+      <p>填写支持图片和工具调用的 OpenAI 兼容 Chat Completions 接口。选用后，任务上下文和分析图片会发往该接口，项目工具仍在本机执行。</p>
+      <form id="model-config-form">
+        <label>已保存的模型 <select name="profile"><option value="">添加新模型</option></select></label>
+        <label>请求地址 <input name="url" type="url" required placeholder="https://…/v1"></label>
+        <label>模型 ID <input name="model" required maxlength="200" placeholder="例如 gemini-3.1-flash-lite"></label>
+        <label>API Key <input name="key" type="password" autocomplete="off" placeholder="已有模型留空可保留原 Key"></label>
+        <label class="check"><input name="reasoning" type="checkbox"> 接口支持设置思考强度（reasoning_effort）</label>
+        <p id="model-config-message" role="status" hidden></p>
+        <div class="selection-actions"><button id="model-config-test" class="secondary-action" type="button">测试连接</button><button id="model-config-cancel" class="secondary-action" type="button">关闭</button><button type="submit">保存模型</button></div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

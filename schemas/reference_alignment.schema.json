@@ -1,0 +1,114 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "plan_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "approval_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "output_fingerprint": {
+      "type": "object",
+      "required": [
+        "algorithm",
+        "sha256",
+        "size"
+      ],
+      "properties": {
+        "algorithm": {
+          "enum": [
+            "sha256-full",
+            "sha256-head-tail-4m"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "review_method": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "mapping_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "result": {
+            "enum": [
+              "passed",
+              "gap",
+              "unverified"
+            ]
+          },
+          "output_start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "output_end": {
+            "type": "number",
+            "minimum": 0
+          },
+          "evidence": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "finding": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "mapping_id",
+          "result",
+          "output_start",
+          "output_end",
+          "evidence",
+          "finding"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "job_id",
+    "plan_digest",
+    "approval_digest",
+    "output_fingerprint",
+    "review_method",
+    "checks",
+    "limitations"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reference_alignment.schema.json"
+}

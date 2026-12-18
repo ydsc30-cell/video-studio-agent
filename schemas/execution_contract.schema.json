@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "fingerprint": {
+      "type": "object",
+      "required": ["algorithm", "sha256", "size"],
+      "properties": {
+        "algorithm": {"type": "string", "pattern": "\\S"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "size": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "zoom": {
+      "type": "object",
+      "required": ["enabled", "type", "strength"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "type": {"type": ["string", "null"], "enum": ["in", "out", null]},
+        "strength": {"type": "number", "minimum": 0, "maximum": 0.5}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"enabled": {"const": false}}, "required": ["enabled"]},
+          "then": {"properties": {"type": {"const": null}, "strength": {"const": 0}}}
+        },
+        {
+          "if": {"properties": {"enabled": {"const": true}}, "required": ["enabled"]},
+          "then": {
+            "properties": {"type": {"enum": ["in", "out"]}, "strength": {"exclusiveMinimum": 0}},
+            "required": ["type", "strength"]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "transition": {
+      "type": "object",
+      "required": ["type", "duration"],
+      "properties": {
+        "type": {
+          "enum": ["fade", "fadeblack", "fadewhite", "dissolve", "wipeleft", "wiperight", "wipeup", "wipedown", "slideleft", "slideright", "slideup", "slidedown", "circleopen", "circleclose"]
+        },
+        "duration": {"type": "number", "minimum": 0.2, "maximum": 1.5}
+      },
+      "additionalProperties": false
+    },
+    "execution_intent": {
+      "type": "object",
+      "required": ["speed", "speed_reason", "focus_x", "focus_reason", "zoom", "zoom_reason", "transition_out", "transition_reason"],
+      "properties": {
+        "speed": {"type": "number", "minimum": 0.5, "maximum": 2.0},
+        "speed_reason": {"type": "string", "pattern": "\\S"},
+        "focus_x": {"type": "number", "minimum": 0, "maximum": 1},
+        "focus_reason": {"type": "string", "pattern": "\\S"},
+        "zoom": {"$ref": "#/$defs/zoom"},
+        "zoom_reason": {"type": "string", "pattern": "\\S"},
+        "transition_out": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/transition"}]},
+        "transition_reason": {"type": "string", "pattern": "\\S"}
+      },
+      "additionalProperties": false
+    },
+    "vertical_image_stack": {
+      "type": "object",
+      "required": ["bottom_asset_id", "top_fraction", "top_focus_x", "bottom_focus_x"],
+      "properties": {
+        "bottom_asset_id": {"type": "string", "pattern": "^[a-f0-9]{16}$"},
+        "top_fraction": {"type": "number", "minimum": 0.25, "maximum": 0.75},
+        "top_focus_x": {"type": "number", "minimum": 0, "maximum": 1},
+        "bottom_focus_x": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "additionalProperties": false
+    },
+    "image_motion_segment": {
+      "type": "object",
+      "required": ["asset_id", "start", "end", "motion", "motion_reason", "connection_out", "connection_reason"],
+      "properties": {
+        "asset_id": {"type": "string", "pattern": "^[a-f0-9]{16}$"},
+        "vertical_stack": {"$ref": "#/$defs/vertical_image_stack"},
+        "fill_frame": {"const": true},
+        "start": {"type": "number", "minimum": 0},
+        "end": {"type": "number", "exclusiveMinimum": 0},
+        "motion": {
+          "type": "object",
+          "required": ["zoom_start", "zoom_end", "x_start", "x_end", "y_start", "y_end"],
+          "properties": {
+            "zoom_start": {"type": "number", "minimum": 1, "maximum": 1.5},
+            "zoom_end": {"type": "number", "minimum": 1, "maximum": 1.5},
+            "x_start": {"type": "number", "minimum": 0, "maximum": 1},
+            "x_end": {"type": "number", "minimum": 0, "maximum": 1},
+            "y_start": {"type": "number", "minimum": 0, "maximum": 1},
+            "y_end": {"type": "number", "minimum": 0, "maximum": 1}
+          },
+          "additionalProperties": false
+        },
+        "motion_reason": {"type": "string", "pattern": "\\S"},
+        "connection_out": {"type": ["string", "null"], "enum": ["hard_cut", null]},
+        "connection_reason": {"type": "string", "pattern": "\\S"}
+      },
+      "additionalProperties": false
+    },
+    "static_image_contract": {
+      "type": "object",
+      "required": ["asset_id", "mode", "focus_x", "title_source", "subtitle_source", "composition_reason"],
+      "properties": {
+        "asset_id": {"type": "string", "pattern": "^[a-f0-9]{16}$"},
+        "mode": {"enum": ["cover", "fit"]},
+        "focus_x": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "title_source": {"enum": ["viewer_plan.video_title", "none"]},
+        "subtitle_source": {"enum": ["viewer_plan.video_subtitle", "none"]},
+        "composition_reason": {"type": "string", "pattern": "\\S"}
+      },
+      "additionalProperties": false
+    },
+    "normalize": {
+      "type": "object",
+      "required": ["enabled", "integrated_lufs", "true_peak_db", "lra"],
+      "properties": {
+        "enabled": {"type": "boolean"},
+        "integrated_lufs": {"type": "number", "minimum": -36, "maximum": -5},
+        "true_peak_db": {"type": "number", "minimum": -9, "maximum": 0},
+        "lra": {"type": "number", "minimum": 1, "maximum": 30}
+      },
+      "additionalProperties": false
+    },
+    "audio_contract": {
+      "type": "object",
+      "required": ["policy", "original_audio", "bgm", "sfx"],
+      "properties": {
+        "policy": {"enum": ["required", "optional", "silent_allowed"]},
+        "original_audio": {
+          "type": "object",
+          "required": ["preserve", "gain", "normalize", "fade_in", "fade_out", "dialogue_priority"],
+          "properties": {
+            "preserve": {"type": "boolean"},
+            "gain": {"type": "number", "minimum": 0, "maximum": 2},
+            "normalize": {"$ref": "#/$defs/normalize"},
+            "fade_in": {"type": "number", "minimum": 0, "maximum": 10},
+            "fade_out": {"type": "number", "minimum": 0, "maximum": 10},
+            "dialogue_priority": {"type": "boolean"}
+          },
+          "additionalProperties": false
+        },
+        "bgm": {
+          "type": "object",
+          "required": ["enabled", "asset", "fingerprint", "style", "volume", "fade_in", "fade_out", "ducking", "license", "attribution"],
+          "properties": {
+            "enabled": {"type": "boolean"},
+            "asset": {"type": ["string", "null"]},
+            "fingerprint": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/fingerprint"}]},
+            "style": {"type": ["string", "null"]},
+            "volume": {"type": "number", "minimum": 0, "maximum": 1},
+            "fade_in": {"type": "number", "minimum": 0, "maximum": 10},
+            "fade_out": {"type": "number", "minimum": 0, "maximum": 10},
+            "ducking": {
+              "type": "object",
+              "required": ["enabled", "target", "amount_db"],
+              "properties": {
+                "enabled": {"type": "boolean"},
+                "target": {"enum": ["original_audio"]},
+                "amount_db": {"type": "number", "minimum": -30, "maximum": 0}
+              },
+              "additionalProperties": false
+            },
+            "license": {"type": ["string", "null"]},
+            "attribution": {"type": ["string", "null"]}
+          },
+          "additionalProperties": false
+        },
+        "voiceover": {
+          "type": "object",
+          "required": ["asset", "fingerprint", "voice", "voice_name", "text", "script_source", "subtitles", "subtitle_asset", "subtitle_fingerprint", "volume", "duration_sec"],
+          "properties": {
+            "asset": {"type": "string", "pattern": "\\S"},
+            "fingerprint": {"$ref": "#/$defs/fingerprint"},
+            "voice": {"type": "string", "pattern": "\\S"},
+            "voice_name": {"type": "string", "pattern": "\\S"},
+            "text": {"type": "string", "pattern": "\\S"},
+            "script_source": {"enum": ["user", "ai_director"]},
+            "subtitles": {"type": "boolean"},
+            "subtitle_background": {"const": "black"},
+            "subtitle_keywords": {
+              "type": "array",
+              "maxItems": 30,
+              "items": {"type": "string", "pattern": "\\S"}
+            },
+            "playback_rate": {"type": "number", "exclusiveMinimum": 0},
+            "end_with_voiceover": {"const": true},
+            "subtitle_asset": {"type": ["string", "null"]},
+            "subtitle_fingerprint": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/fingerprint"}]},
+            "volume": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            "duration_sec": {"type": "number", "exclusiveMinimum": 0, "maximum": 300}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"subtitles": {"const": true}}, "required": ["subtitles"]},
+              "then": {
+                "properties": {
+                  "subtitle_asset": {"type": "string", "pattern": "\\S"},
+                  "subtitle_fingerprint": {"$ref": "#/$defs/fingerprint"}
+                }
+              }
+            },
+            {
+              "if": {"properties": {"subtitles": {"const": false}}, "required": ["subtitles"]},
+              "then": {
+                "properties": {
+                  "subtitle_asset": {"const": null},
+                  "subtitle_fingerprint": {"const": null}
+                }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "sfx": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["asset", "fingerprint", "at", "volume", "fade_in", "fade_out", "narrative_function"],
+            "properties": {
+              "asset": {"type": "string", "pattern": "\\S"},
+              "fingerprint": {"$ref": "#/$defs/fingerprint"},
+              "at": {"type": "number", "minimum": 0},
+              "volume": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+              "fade_in": {"type": "number", "minimum": 0, "maximum": 10},
+              "fade_out": {"type": "number", "minimum": 0, "maximum": 10},
+              "narrative_function": {"type": "string", "pattern": "\\S"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

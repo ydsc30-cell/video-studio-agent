@@ -1,0 +1,161 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "selected",
+        "skipped"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "reference_id": {
+            "type": "string",
+            "pattern": "^ref_[a-f0-9]{16}$"
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^references/"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "fingerprint": {
+            "type": "object",
+            "required": [
+              "algorithm",
+              "sha256",
+              "size"
+            ],
+            "properties": {
+              "algorithm": {
+                "enum": [
+                  "sha256-full",
+                  "sha256-head-tail-4m"
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "origin": {
+            "enum": [
+              "user",
+              "agent"
+            ]
+          },
+          "selection_reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_sec": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "has_audio": {
+            "type": "boolean"
+          },
+          "usage": {
+            "const": "analysis_only"
+          },
+          "performance": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "source": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "captured_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "metrics": {
+                    "type": "object",
+                    "minProperties": 1,
+                    "additionalProperties": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "limitations": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "minItems": 0
+                  }
+                },
+                "required": [
+                  "source",
+                  "captured_at",
+                  "metrics",
+                  "limitations"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "reference_id",
+          "path",
+          "name",
+          "fingerprint",
+          "origin",
+          "selection_reason",
+          "source_url",
+          "duration_sec",
+          "has_audio",
+          "usage",
+          "performance"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "schema_version",
+    "job_id",
+    "status",
+    "reason",
+    "sources"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "reference_sources.schema.json"
+}

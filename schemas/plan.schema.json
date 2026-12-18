@@ -1,0 +1,775 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan.schema.json",
+  "title": "单版本创意与渲染方案",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "job_id",
+    "version",
+    "title",
+    "source_asset_ids",
+    "creative_origin",
+    "reference_policy",
+    "format",
+    "cover_time",
+    "audio",
+    "publish",
+    "publish_planning",
+    "approved_shots",
+    "approved_viewer_plan"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v\\d{3}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_asset_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{16}$"
+      }
+    },
+    "creative_origin": {
+      "enum": [
+        "original",
+        "derive_from_version",
+        "legacy_mixed_history"
+      ]
+    },
+    "reference_policy": {
+      "enum": [
+        "analysis_only",
+        "derive_from_version"
+      ]
+    },
+    "parent_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^v\\d{3}$"
+    },
+    "references_used": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "text_source": {
+      "enum": [
+        "approved_viewer_plan",
+        "transcript"
+      ]
+    },
+    "format": {
+      "enum": [
+        "video_timeline",
+        "image_motion",
+        "static_image"
+      ]
+    },
+    "duration_sec": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 300
+    },
+    "cover_time": {
+      "type": "number",
+      "minimum": 0
+    },
+    "quality_enhancement": {
+      "type": "boolean"
+    },
+    "visual": {
+      "$ref": "#/$defs/visual_settings"
+    },
+    "image_segments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "vertical_stack": {
+            "$ref": "execution_contract.schema.json#/$defs/vertical_image_stack"
+          },
+          "fill_frame": {"const": true},
+          "start": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "motion": {
+            "type": "object",
+            "properties": {
+              "zoom_start": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 1.5
+              },
+              "zoom_end": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 1.5
+              },
+              "x_start": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "x_end": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y_start": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "y_end": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "zoom_start",
+              "zoom_end",
+              "x_start",
+              "x_end",
+              "y_start",
+              "y_end"
+            ],
+            "additionalProperties": false
+          },
+          "motion_reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "connection_out": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "hard_cut",
+              null
+            ]
+          },
+          "connection_reason": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "asset_id",
+          "start",
+          "end",
+          "motion"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edge_fades": {
+      "type": "object",
+      "properties": {
+        "in": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "out": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "in",
+        "out"
+      ],
+      "additionalProperties": false
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "in",
+          "out",
+          "shot_id",
+          "design"
+        ],
+        "properties": {
+          "shot_id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "design": {
+            "$ref": "content_design.schema.json#/$defs/shot_design"
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "in": {
+            "type": "number",
+            "minimum": 0
+          },
+          "out": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "still_image": {
+            "type": "boolean"
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.0
+          },
+          "focus_x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "keywords": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "string"
+            }
+          },
+          "transition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "execution_contract.schema.json#/$defs/transition"
+              }
+            ]
+          },
+          "viewer_segment_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "zoom": {
+            "$ref": "execution_contract.schema.json#/$defs/zoom"
+          }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "required": [
+        "policy",
+        "preserve_original"
+      ],
+      "properties": {
+        "policy": {
+          "enum": [
+            "required",
+            "optional",
+            "silent_allowed"
+          ]
+        },
+        "preserve_original": {
+          "type": "boolean"
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "bgm_style": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "sfx": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "at"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "at": {
+            "type": "number",
+            "minimum": 0
+          },
+          "volume": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "cover": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "type": "number",
+          "minimum": 0
+        },
+        "template": {
+          "enum": [
+            "top_banner",
+            "center_pop",
+            "lower_bar"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        }
+      }
+    },
+    "publish_planning": {
+      "$ref": "content_design.schema.json#/$defs/publish_planning"
+    },
+    "approved_shots": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "approved_viewer_plan": {
+      "$ref": "plan_candidates.schema.json#/properties/plans/items/properties/viewer_plan"
+    },
+    "publish": {
+      "$ref": "content_design.schema.json#/$defs/publish",
+      "type": "object",
+      "required": [
+        "title",
+        "description"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 55
+        },
+        "description": {
+          "type": "string"
+        },
+        "hashtags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "static_image": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "mode",
+        "focus_x"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{16}$"
+        },
+        "mode": {
+          "enum": [
+            "cover",
+            "fit"
+          ]
+        },
+        "focus_x": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "title_source": {
+          "enum": [
+            "viewer_plan.video_title",
+            "none"
+          ]
+        },
+        "subtitle_source": {
+          "enum": [
+            "viewer_plan.video_subtitle",
+            "none"
+          ]
+        },
+        "composition_reason": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "additionalProperties": false
+    },
+    "contract_version": {
+      "const": 1
+    },
+    "audio_contract": {
+      "$ref": "execution_contract.schema.json#/$defs/audio_contract"
+    }
+  },
+  "$defs": {
+    "visual_values": {
+      "type": "object",
+      "properties": {
+        "exposure": {
+          "type": "number",
+          "minimum": -3,
+          "maximum": 3
+        },
+        "brightness": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "contrast": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "saturation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "gamma": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 3
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "tint": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "sharpen": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "visual_settings": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "mode"
+          ],
+          "properties": {
+            "mode": {
+              "const": "none"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "preset"
+          ],
+          "properties": {
+            "mode": {
+              "const": "preset"
+            },
+            "preset": {
+              "enum": [
+                "natural",
+                "warm",
+                "cool",
+                "vivid",
+                "cinematic",
+                "vintage",
+                "black_and_white"
+              ]
+            },
+            "overrides": {
+              "$ref": "#/$defs/visual_values"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "mode",
+            "adjustments"
+          ],
+          "properties": {
+            "mode": {
+              "const": "manual"
+            },
+            "adjustments": {
+              "$ref": "#/$defs/visual_values",
+              "minProperties": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "preset"
+          ],
+          "properties": {
+            "preset": {
+              "enum": [
+                "none",
+                "natural",
+                "warm",
+                "cool",
+                "vivid",
+                "cinematic",
+                "vintage",
+                "black_and_white"
+              ]
+            },
+            "exposure": {
+              "type": "number",
+              "minimum": -3,
+              "maximum": 3
+            },
+            "brightness": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "contrast": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "gamma": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 3
+            },
+            "temperature": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "tint": {
+              "type": "number",
+              "minimum": -100,
+              "maximum": 100
+            },
+            "sharpen": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "additionalProperties": true,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "format": {
+            "const": "static_image"
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "then": {
+        "required": [
+          "static_image"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contract_version": {
+            "const": 1
+          }
+        },
+        "required": [
+          "contract_version"
+        ]
+      },
+      "then": {
+        "required": [
+          "audio_contract",
+          "selected_candidate_id",
+          "proposal_revision"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "format": {
+                  "const": "video_timeline"
+                }
+              },
+              "required": [
+                "format"
+              ]
+            },
+            "then": {
+              "required": [
+                "segments",
+                "edge_fades"
+              ],
+              "properties": {
+                "segments": {
+                  "items": {
+                    "required": [
+                      "shot_id",
+                      "asset_id",
+                      "in",
+                      "out",
+                      "viewer_segment_index",
+                      "speed",
+                      "focus_x",
+                      "zoom",
+                      "transition",
+                      "design"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "format": {
+                  "const": "image_motion"
+                }
+              },
+              "required": [
+                "format"
+              ]
+            },
+            "then": {
+              "required": [
+                "image_segments",
+                "edge_fades"
+              ],
+              "properties": {
+                "image_segments": {
+                  "items": {
+                    "required": [
+                      "asset_id",
+                      "start",
+                      "end",
+                      "motion",
+                      "motion_reason",
+                      "connection_out",
+                      "connection_reason"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "format": {
+                  "const": "static_image"
+                }
+              },
+              "required": [
+                "format"
+              ]
+            },
+            "then": {
+              "required": [
+                "static_image"
+              ],
+              "properties": {
+                "static_image": {
+                  "required": [
+                    "asset_id",
+                    "mode",
+                    "focus_x",
+                    "title_source",
+                    "subtitle_source",
+                    "composition_reason"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

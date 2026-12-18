@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "storylines.schema.json",
+  "title": "HyperFrames 风格故事线候选",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "job_id",
+    "workflow_mode",
+    "plans"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}-.+"
+    },
+    "workflow_mode": {
+      "enum": [
+        "creative",
+        "direct_edit"
+      ]
+    },
+    "recommended_id": {
+      "enum": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "recommendation_reason": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "revision": {"type": "string", "pattern": "^r[0-9]{3,}$"},
+    "created_at": {"type": "string"},
+    "inputs_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "source_names": {"type": "object", "additionalProperties": {"type": "string"}},
+    "user_feedback": {"type": "object"},
+    "change_request_id": {"type": "string"},
+    "change_request_digest": {"type": "string"},
+    "plans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/storyline"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "non_blank_string": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "output_spec": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "aspect_ratio"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 2,
+          "multipleOf": 2
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 2,
+          "multipleOf": 2
+        },
+        "aspect_ratio": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "storyline": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "one_thing",
+        "viewer",
+        "world",
+        "device",
+        "form",
+        "viewer_experience",
+        "first_two_seconds",
+        "beats",
+        "look",
+        "sound",
+        "source_asset_ids",
+        "source_notes",
+        "duration_range",
+        "output_spec",
+        "assumptions",
+        "tradeoffs",
+        "bold",
+        "engine"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "DIRECT"
+          ]
+        },
+        "name": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "one_thing": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "viewer": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "world": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "device": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "form": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "viewer_experience": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "first_two_seconds": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "beats": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/non_blank_string"
+          }
+        },
+        "look": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "sound": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "source_asset_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          }
+        },
+        "source_notes": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "duration_range": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "output_spec": {
+          "$ref": "#/$defs/output_spec"
+        },
+        "assumptions": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "tradeoffs": {
+          "$ref": "#/$defs/non_blank_string"
+        },
+        "bold": {
+          "type": "boolean"
+        },
+        "engine": {
+          "enum": [
+            "ffmpeg",
+            "hyperframes"
+          ]
+        },
+        "reference_application": {"type": "object"}
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "workflow_mode"
+        ],
+        "properties": {
+          "workflow_mode": {
+            "const": "creative"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "recommended_id",
+          "recommendation_reason"
+        ],
+        "properties": {
+          "plans": {
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "workflow_mode"
+        ],
+        "properties": {
+          "workflow_mode": {
+            "const": "direct_edit"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "plans": {
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "properties": {
+                "id": {
+                  "const": "DIRECT"
+                }
+              }
+            }
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "recommended_id"
+              ]
+            },
+            {
+              "required": [
+                "recommendation_reason"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

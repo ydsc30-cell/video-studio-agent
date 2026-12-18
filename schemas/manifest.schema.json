@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "manifest.schema.json",
+  "title": "成片追溯清单",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "job_id",
+    "version",
+    "created_at",
+    "source_assets",
+    "plan",
+    "creative_origin",
+    "reference_policy",
+    "audio",
+    "outputs",
+    "qa",
+    "tool_versions",
+    "execution_contract_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v\\d{3}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_assets": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "plan": {
+      "type": "string",
+      "pattern": "^work/versions/v\\d{3}(-[^/]+)?/plan\\.json$"
+    },
+    "creative_origin": {
+      "type": "string"
+    },
+    "reference_policy": {
+      "enum": [
+        "analysis_only",
+        "derive_from_version"
+      ]
+    },
+    "execution_contract_version": {
+      "type": ["integer", "null"],
+      "enum": [1, null]
+    },
+    "parent_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "references_used": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "audio": {
+      "type": "object"
+    },
+    "publishing_attribution": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outputs": {
+      "type": "object",
+      "required": [
+        "cover",
+        "publish"
+      ],
+      "properties": {
+        "video": {
+          "type": "object",
+          "required": [
+            "path",
+            "fingerprint"
+          ]
+        },
+        "cover": {
+          "type": "object",
+          "required": [
+            "path",
+            "fingerprint"
+          ]
+        },
+        "publish": {
+          "type": "object",
+          "required": [
+            "path",
+            "fingerprint"
+          ]
+        },
+        "image": {
+          "type": "object",
+          "required": [
+            "path",
+            "fingerprint"
+          ]
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "video"
+          ]
+        },
+        {
+          "required": [
+            "image"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "qa": {
+      "type": "object",
+      "required": [
+        "path",
+        "status",
+        "issues"
+      ],
+      "properties": {
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed_or_missing"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "tool_versions": {
+      "type": "object"
+    },
+    "plan_alignment": {
+      "type": "object",
+      "required": [
+        "path",
+        "report",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "report": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {"execution_contract_version": {"const": 1}},
+        "required": ["execution_contract_version"]
+      },
+      "then": {"required": ["plan_alignment"]}
+    }
+  ]
+}

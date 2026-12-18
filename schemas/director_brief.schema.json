@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "director_brief.schema.json",
+  "title": "短视频导演策划判断",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "job_id",
+    "role",
+    "material_understanding_digest",
+    "user_direction",
+    "interpretation",
+    "text_judgment",
+    "plan_strategy",
+    "assumptions",
+    "constraints"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "job_id": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}-.+"
+    },
+    "role": {
+      "const": "senior_short_video_director"
+    },
+    "material_understanding_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "creative_mapping_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "user_direction": {
+      "type": "object",
+      "required": [
+        "provided",
+        "raw_text",
+        "hard_requirements",
+        "preferences"
+      ],
+      "properties": {
+        "provided": {
+          "type": "boolean"
+        },
+        "raw_text": {
+          "type": "string"
+        },
+        "hard_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "preferences": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "interpretation": {
+      "type": "object",
+      "required": [
+        "core_message",
+        "goal",
+        "audience",
+        "platform_opportunity",
+        "creative_opportunities"
+      ],
+      "properties": {
+        "core_message": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "goal": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "audience": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "platform_opportunity": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "creative_opportunities": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "text_judgment": {
+      "type": "object",
+      "required": [
+        "dialogue_clarity",
+        "visual_self_explanatory",
+        "text_opportunities",
+        "text_risks",
+        "recommended_approaches",
+        "content_value_strategy"
+      ],
+      "properties": {
+        "content_value_strategy": {
+          "type": "object",
+          "required": [
+            "specific_material_points",
+            "added_value",
+            "omit_when",
+            "tone"
+          ],
+          "properties": {
+            "specific_material_points": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "added_value": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "omit_when": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "tone": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "additionalProperties": false
+        },
+        "dialogue_clarity": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "visual_self_explanatory": {
+          "type": "boolean"
+        },
+        "text_opportunities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "text_risks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "recommended_approaches": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "plan_strategy": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "basis",
+          "difference"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "DIRECT"
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "difference": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,30 @@
+{
+  "ffmpeg_bin": "tools/bin",
+  "whisper_model": "small",
+  "whisper_device": "cpu",
+  "whisper_compute_type": "int8",
+  "whisper_language": null,
+  "output_width": 1080,
+  "output_height": 1920,
+  "output_fps": 30,
+  "keyframe_width": 540,
+  "contact_sheet_interval_sec": 10,
+  "contact_sheet_columns": 5,
+  "subtitle": {
+    "font": "Microsoft YaHei",
+    "font_size": 58,
+    "max_chars_per_line": 12,
+    "max_cue_duration": 5.0,
+    "min_cue_duration": 0.8,
+    "margin_v": 260,
+    "keyword_color_ass": "&H0000E8FF",
+    "keyword_scale": 1.15
+  },
+  "review": {
+    "target_min_duration": 8,
+    "target_max_duration": 15,
+    "silence_mean_max_db": -60,
+    "mean_volume_min_db": -35,
+    "max_volume_cap_db": -1.0
+  }
+}

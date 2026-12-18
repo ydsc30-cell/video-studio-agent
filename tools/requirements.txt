@@ -1,0 +1,6 @@
+faster-whisper>=1.0
+scenedetect[opencv-headless]>=0.6
+pillow>=10.0
+opencv-python-headless>=4.8
+jsonschema>=4.26,<5
+edge-tts>=7.2,<8

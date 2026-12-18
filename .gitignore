@@ -1,0 +1,38 @@
+# Local runtimes and dependencies (downloaded, not source)
+.venv/
+.voice-local/
+runtime/
+tools/bin/
+__pycache__/
+*.pyc
+
+# Local task data and user content
+jobs/
+asset-library/
+cache/
+reference/
+library/*
+!library/README.md
+.workbench-local/
+.workbuddy-ai/
+
+# Secrets / local config
+.env
+.env.*
+*.pem
+*.key
+app/新文件2.txt
+runtime-config.json
+
+# Logs and temporary output
+*.log
+*.tmp
+preview/
+output/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

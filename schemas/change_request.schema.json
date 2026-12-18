@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "change_request.schema.json",
+  "title": "成片后的版本修改请求",
+  "type": "object",
+  "required": ["schema_version", "job_id", "id", "created_at", "parent_version", "parent_plan_fingerprint", "scope", "user_message"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "job_id": {"type": "string"},
+    "id": {"type": "string", "pattern": "^c\\d{3,}$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "parent_version": {"type": "string", "pattern": "^v\\d{3}$"},
+    "parent_plan_fingerprint": {
+      "type": "object", "required": ["algorithm", "size", "sha256"],
+      "properties": {
+        "algorithm": {"enum": ["sha256-full", "sha256-head-tail-4m"]},
+        "size": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "scope": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"enum": ["visual", "quality", "audio", "subtitles", "timing", "cover", "publish", "other"]}
+    },
+    "user_message": {"type": "string", "pattern": "\\S"}
+  },
+  "additionalProperties": false
+}
